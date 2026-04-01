@@ -1,0 +1,49 @@
+{
+  "Lua": {
+    // 运行时版本：Neovim 使用 LuaJIT
+    "runtime": {
+      "version": "LuaJIT"
+    },
+    // 诊断：允许全局变量 vim，避免误报
+    "diagnostics": {
+      "globals": ["vim"]
+    },
+    // 工作区设置
+    "workspace": {
+      "library": [
+        // Neovim 内置类型定义
+        "$VIMRUNTIME/lua",
+        // Neovim 插件库（lazy.nvim）
+        "${3rd}/luv/library",
+        // lazy.nvim 自身
+        "${3rd}/lazy.nvim",
+      ],
+      // 忽略不必要的文件
+      "ignoreDir": [
+        "node_modules",
+        ".git",
+        ".vscode",
+      ],
+      // 最大文件大小
+      "maxPreload": 5000,
+    },
+    // 补全行为：自动生成带参数的函数调用和关键字模板
+    "completion": {
+      "callSnippet": "Replace",
+      "keywordSnippet": "Replace"
+    },
+    // 内联提示（虚拟文本）
+    "hint": {
+      "enable": true,
+      "setType": true,        // 变量赋值类型
+      "paramType": true,       // 参数类型
+      "paramName": "Literal",  // 参数名称
+      "arrayIndex": "Enable",  // 数组索引
+      "semicolon": "Disable"   // 分号提示
+    },
+    // 禁用遥测
+    "telemetry": {
+      "enable": false
+    }
+  }
+}

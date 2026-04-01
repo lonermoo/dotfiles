@@ -1,0 +1,11 @@
+{
+  "vimadd": {
+    "prefix": "vimadd",
+    "body": [
+      "vim.pack.add({",
+      "  { src = \"https://github.com/${1:user/repo}\", name = \"${2:plugin_name}\" },",
+      "})"
+    ],
+    "description": "vim.pack.add()"
+  }
+}

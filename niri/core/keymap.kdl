@@ -1,0 +1,202 @@
+binds {
+    // 显示快捷键帮助覆盖层（当前所有快捷键的提示）
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    Mod+Return hotkey-overlay-title="打开终端: Kitty" { spawn "kitty"; }
+    Mod+Space hotkey-overlay-title="打开程序启动器: fuzzel" { spawn "fuzzel"; }
+    Mod+V hotkey-overlay-title="打开剪贴板工具: clipse" { spawn "kitty" "--class" "clipse" "-e" "clipse"; }
+    // 使用 swaylock 锁定屏幕（允许在锁屏时使用？此属性未设，一般锁屏时也可用）
+    Mod+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
+    Mod+O repeat=false hotkey-overlay-title="概览模式" { toggle-overview; }
+    Mod+Q repeat=false hotkey-overlay-title="关闭当前窗口" { close-window; }
+
+    // 切换窗口浮动/平铺模式
+    Mod+T { toggle-window-floating; }                        // 当前窗口浮动/平铺切换
+    Mod+Shift+T { switch-focus-between-floating-and-tiling; } // 焦点在浮动窗口和平铺窗口间切换
+
+    // 最大化列 / 全屏窗口
+    Mod+F { maximize-column; }           // 最大化当前列
+    Mod+Shift+F { fullscreen-window; }   // 全屏当前窗口
+
+    // 切换列的标签页显示模式（垂直标签）
+    Mod+W { toggle-column-tabbed-display; }
+
+    // 截图功能
+    Print { screenshot; }               // 全屏截图
+    Ctrl+Print { screenshot-screen; }   // 当前显示器截图
+    Alt+Print { screenshot-window; }    // 当前窗口截图
+
+    // 临时禁用快捷键（用于游戏等场景，避免快捷键干扰）
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    // 退出 niri
+    Mod+Shift+E { quit; }          // 快捷键退出
+    Ctrl+Alt+Delete { quit; }      // 传统 Ctrl+Alt+Del 退出
+
+    // 关闭显示器（进入待机）
+    Mod+Shift+P { power-off-monitors; }
+
+    // 媒体键：[wpctl] 音量控制（允许锁屏时操作）
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; } // 提高音量
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; } // 降低音量
+    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; } // 静音/取消静音
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; } // 麦克风静音切换
+
+    // 媒体控制（播放器）
+    XF86AudioPlay        allow-when-locked=true { spawn-sh "playerctl play-pause"; } // 播放/暂停
+    XF86AudioStop        allow-when-locked=true { spawn-sh "playerctl stop"; }       // 停止
+    XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }   // 上一曲
+    XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }       // 下一曲
+
+    // 亮度调节（通过 brightnessctl）
+    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }   // 增加亮度
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; } // 降低亮度
+
+    // 将当前窗口合并到左侧/右侧列，或从列中弹出（根据上下文）
+    Mod+BracketLeft  { consume-or-expel-window-left; }  // 向左合并或弹出
+    Mod+BracketRight { consume-or-expel-window-right; } // 向右合并或弹出
+
+    // 从右侧消耗一个窗口到当前列的底部，或将底部窗口弹出到右侧
+    Mod+Comma  { consume-window-into-column; } // 消耗窗口到底部
+    Mod+Period { expel-window-from-column; }   // 弹出底部窗口
+
+    // 调整列宽和窗口高度
+    Mod+R { switch-preset-column-width; }          // 切换列宽预设
+    Mod+Shift+R { switch-preset-window-height; }   // 切换窗口高度预设
+    Mod+Ctrl+R { reset-window-height; }            // 重置窗口高度
+
+    // 将当前列扩展到剩余可用宽度（占满未占用的空间）
+    Mod+Ctrl+F { expand-column-to-available-width; }
+
+    // 居中当前列 / 居中所有可见列
+    // Mod+C { center-column; }                // 居中当前列
+    // Mod+Ctrl+C { center-visible-columns; }  // 居中所有可见列
+
+    // 精细调整列宽（百分比）
+    Mod+Minus { set-column-width "-10%"; }  // 减少 10% 宽度
+    Mod+Equal { set-column-width "+10%"; }  // 增加 10% 宽度
+
+    // 精细调整窗口高度（百分比）
+    Mod+Shift+Minus { set-window-height "-10%"; } // 减少 10% 高度
+    Mod+Shift+Equal { set-window-height "+10%"; } // 增加 10% 高度
+
+    // 焦点移动（方向键及 vi 风格）
+    Mod+Left  { focus-column-left; }   // 焦点移到左侧列
+    Mod+Down  { focus-window-down; }   // 焦点移到下方窗口（列内）
+    Mod+Up    { focus-window-up; }     // 焦点移到上方窗口
+    Mod+Right { focus-column-right; }  // 焦点移到右侧列
+    Mod+H     { focus-column-left; }   // 同 Left
+    Mod+J     { focus-window-down; }   // 同 Down
+    Mod+K     { focus-window-up; }     // 同 Up
+    Mod+L     { focus-column-right; }  // 同 Right
+
+    // 移动列/窗口（方向键及 vi 风格）
+    Mod+Ctrl+Left  { move-column-left; }   // 将当前列向左移动
+    Mod+Ctrl+Down  { move-window-down; }   // 将当前窗口向下移动（列内）
+    Mod+Ctrl+Up    { move-window-up; }     // 将当前窗口向上移动
+    Mod+Ctrl+Right { move-column-right; }  // 将当前列向右移动
+    Mod+Ctrl+H     { move-column-left; }   // 同 Ctrl+Left
+    Mod+Ctrl+J     { move-window-down; }   // 同 Ctrl+Down
+    Mod+Ctrl+K     { move-window-up; }     // 同 Ctrl+Up
+    Mod+Ctrl+L     { move-column-right; }  // 同 Ctrl+Right
+
+    // 焦点在显示器之间移动（方向键及 vi 风格）
+    Mod+Shift+Left  { focus-monitor-left; }   // 左侧显示器
+    Mod+Shift+Down  { focus-monitor-down; }   // 下方显示器
+    Mod+Shift+Up    { focus-monitor-up; }     // 上方显示器
+    Mod+Shift+Right { focus-monitor-right; }  // 右侧显示器
+    Mod+Shift+H     { focus-monitor-left; }   // 同 Shift+Left
+    Mod+Shift+J     { focus-monitor-down; }   // 同 Shift+Down
+    Mod+Shift+K     { focus-monitor-up; }     // 同 Shift+Up
+    Mod+Shift+L     { focus-monitor-right; }  // 同 Shift+Right
+
+    // 将当前列移动到其他显示器（方向键及 vi 风格）
+    Mod+Shift+Ctrl+Left  { move-column-to-monitor-left; }   // 移至左侧显示器
+    Mod+Shift+Ctrl+Down  { move-column-to-monitor-down; }   // 移至下方显示器
+    Mod+Shift+Ctrl+Up    { move-column-to-monitor-up; }     // 移至上方显示器
+    Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }  // 移至右侧显示器
+    Mod+Shift+Ctrl+H     { move-column-to-monitor-left; }   // 同 Ctrl+Shift+Left
+    Mod+Shift+Ctrl+J     { move-column-to-monitor-down; }   // 同 Ctrl+Shift+Down
+    Mod+Shift+Ctrl+K     { move-column-to-monitor-up; }     // 同 Ctrl+Shift+Up
+    Mod+Shift+Ctrl+L     { move-column-to-monitor-right; }  // 同 Ctrl+Shift+Right
+
+    // 以下为备选命令：只移动单个窗口（已注释）
+    // Mod+Shift+Ctrl+Left  { move-window-to-monitor-left; }
+    // ...
+
+    // 以下为移动整个工作区到其他显示器（已注释）
+    // Mod+Shift+Ctrl+Left  { move-workspace-to-monitor-left; }
+    // ...
+
+    // 工作区焦点移动（方向键及 U/I 键）
+    Mod+Page_Down      { focus-workspace-down; } // 下方工作区
+    Mod+Page_Up        { focus-workspace-up; }   // 上方工作区
+    Mod+U              { focus-workspace-down; } // 同 Page_Down
+    Mod+I              { focus-workspace-up; }   // 同 Page_Up
+
+    // 将当前列移动到其他工作区（方向键及 U/I 键）
+    Mod+Ctrl+Page_Down { move-column-to-workspace-down; } // 移至下方工作区
+    Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }   // 移至上方工作区
+    Mod+Ctrl+U         { move-column-to-workspace-down; } // 同 Ctrl+Page_Down
+    Mod+Ctrl+I         { move-column-to-workspace-up; }   // 同 Ctrl+Page_Up
+
+    // 以下为备选命令：只移动单个窗口（已注释）
+    // Mod+Ctrl+Page_Down { move-window-to-workspace-down; }
+    // ...
+
+    // 重新排序工作区（上下移动当前工作区）
+    Mod+Shift+Page_Down { move-workspace-down; } // 当前工作区下移
+    Mod+Shift+Page_Up   { move-workspace-up; }   // 当前工作区上移
+    Mod+Shift+U         { move-workspace-down; } // 同 Shift+Page_Down
+    Mod+Shift+I         { move-workspace-up; }   // 同 Shift+Page_Up
+
+    // 鼠标滚轮操作：切换工作区（有冷却时间）
+    Mod+WheelScrollDown      cooldown-ms=150 { focus-workspace-down; } // 向下滚动切换下方工作区
+    Mod+WheelScrollUp        cooldown-ms=150 { focus-workspace-up; }   // 向上滚动切换上方工作区
+    // 将当前列移动到其他工作区（滚轮）
+    Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; } // 向下滚动移动到下方工作区
+    Mod+Ctrl+WheelScrollUp   cooldown-ms=150 { move-column-to-workspace-up; }   // 向上滚动移动到上方工作区
+
+    // 水平滚轮：切换列
+    Mod+WheelScrollRight      { focus-column-right; } // 向右滚动切换到右侧列
+    Mod+WheelScrollLeft       { focus-column-left; }  // 向左滚动切换到左侧列
+    // 水平滚轮：移动列
+    Mod+Ctrl+WheelScrollRight { move-column-right; }  // 向右滚动将当前列右移
+    Mod+Ctrl+WheelScrollLeft  { move-column-left; }   // 向左滚动将当前列左移
+
+    // Shift+滚轮：切换列（与上面功能类似，但方向相反，适合不同习惯）
+    Mod+Shift+WheelScrollDown      { focus-column-right; } // 向下滚动切换到右侧列
+    Mod+Shift+WheelScrollUp        { focus-column-left; }  // 向上滚动切换到左侧列
+    Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }  // 向下滚动将当前列右移
+    Mod+Ctrl+Shift+WheelScrollUp   { move-column-left; }   // 向上滚动将当前列左移
+
+    // 按数字键直接跳转到对应工作区（1-9）
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+
+    // 将当前窗口移动到指定工作区（Ctrl+数字）
+    Mod+Shift+1 { move-window-to-workspace 1; }
+    Mod+Shift+2 { move-window-to-workspace 2; }
+    Mod+Shift+3 { move-window-to-workspace 3; }
+    Mod+Shift+4 { move-window-to-workspace 4; }
+    Mod+Shift+5 { move-window-to-workspace 5; }
+    Mod+Shift+6 { move-window-to-workspace 6; }
+    Mod+Shift+7 { move-window-to-workspace 7; }
+    Mod+Shift+8 { move-window-to-workspace 8; }
+    Mod+Shift+9 { move-window-to-workspace 9; }
+
+    // 焦点移至当前列的第一个或最后一个窗口
+    Mod+Home { focus-column-first; } // 第一个
+    Mod+End  { focus-column-last; }  // 最后一个
+
+    // 将当前列移至列首或列尾
+    Mod+Ctrl+Home { move-column-to-first; } // 移至最前
+    Mod+Ctrl+End  { move-column-to-last; }  // 移至最后
+}

@@ -1,0 +1,50 @@
+# ╭────────────────────────────────────────────────────────────────╮
+# │                           Cava Config                          │
+# │                                               --- loner 3.9.26 │
+# ╰────────────────────────────────────────────────────────────────╯
+
+[general]
+# 刷新率
+framerate = 60
+# 灵敏度，100 为默认值
+sensitivity = 100
+# 自动调节灵敏度，防止爆音
+autosens = 1
+# 频谱条数量，0 为自动填满终端
+bars = 0
+# 条间距
+bar_spacing = 1
+
+[input]
+# 音频捕获方式
+method = pipewire
+# 音频源，auto 为自动选择
+source = auto
+# 采样率
+sample_rate = 44100
+
+[output]
+# 输出方式
+method = noncurses
+# 方向：bottom, top, left, right
+orientation = bottom
+# 声道：stereo 或 mono
+channels = stereo
+
+[color]
+# 渐变模式
+gradient = 1
+
+# Catppuccin Mocha 渐变色（从下到上）
+gradient_color_1 = '#89B4FA'   # 蓝色
+gradient_color_2 = '#74C7EC'   # 浅蓝
+gradient_color_3 = '#94E2D5'   # 青色
+gradient_color_4 = '#A6E3A1'   # 绿色
+gradient_color_5 = '#F9E2AF'   # 黄色
+gradient_color_6 = '#FAB387'   # 桃色
+gradient_color_7 = '#F38BA8'   # 红色
+gradient_color_8 = '#CBA6F7'   # 紫色
+
+[smoothing]
+# 降噪，0-100，值越高越平滑
+noise_reduction = 77

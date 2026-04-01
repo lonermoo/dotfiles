@@ -1,0 +1,9 @@
+/cava/shaders
+/cava/themes
+/mpd/database
+/mpd/log
+/mpd/state
+/mpd/sticker.sql
+/nvim/nvim-pack-lock.json
+/yazi/flavors/catppuccin-mocha.yazi
+/yazi/plugins/full-border.yazi
