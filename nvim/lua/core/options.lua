@@ -56,6 +56,8 @@ vim.opt.showmode = false
 
 -- 高亮当前行
 vim.opt.cursorline = true
+-- 只高亮数字
+vim.opt.cursorlineopt = "number"
 
 -- 光标上下保留的最小行数
 vim.opt.scrolloff = 5
@@ -86,3 +88,12 @@ vim.opt.inccommand = "split"
 
 -- 边框设置
 vim.opt.winborder = "rounded"
+
+-- 全局开启 confirm 选项
+vim.opt.confirm = true
+
+-- 添加 ' - ' 词语
+vim.opt.iskeyword:append("-")
+
+-- 追加跨行移动
+vim.opt.whichwrap:append("<,>,[,],h,l")

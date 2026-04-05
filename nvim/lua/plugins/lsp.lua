@@ -23,65 +23,66 @@ vim.diagnostic.config({
   underline = true,
   update_in_insert = false,
   float = true,
+  signs = false,
 
-  signs = {
-    text = {
-      [vim.diagnostic.severity.ERROR] = " ",
-      [vim.diagnostic.severity.WARN]  = " ",
-      [vim.diagnostic.severity.INFO]  = " ",
-      [vim.diagnostic.severity.HINT]  = " ",
-    },
-  },
+      virtual_text = {
+        prefix = "●",
+        suffix = "",
+        source = false,
+        spacing = 4,
+      },
+    })
 
-  virtual_text = {
-    prefix = "●",
-    suffix = "",
-    source = false,
-    spacing = 4,
-  },
-})
+    vim.api.nvim_create_autocmd("LspAttach", {
+      group = vim.api.nvim_create_augroup("MyLspAttach", { clear = true }),
+      callback = function(ev)
+        local client = vim.lsp.get_client_by_id(ev.data.client_id)
+        if not client then
+          return
+        end
 
-vim.api.nvim_create_autocmd("LspAttach", {
-  group = vim.api.nvim_create_augroup("MyLspAttach", { clear = true }),
-  callback = function(ev)
-    local client = vim.lsp.get_client_by_id(ev.data.client_id)
-    if not client then
-      return
+        -- keymap
+        local map = function(key, func, desc, buf)
+          local opts = { silent = true, desc = desc }
+          if buf then
+            opts.buffer = buf
+          end
+          vim.keymap.set("n", key, func, opts)
+        end
+
+        -- Inlay Hint
+        if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
+          map("<leader>th", function ()
+            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = ev.buf })
+          end, "LSP: 切换 Inlay Hints", ev.buf)
+        end
+
+        -- 应用按键映射
+        map("<leader>h", vim.lsp.buf.signature_help, "LSP: 显示函数签名帮助", ev.buf)
+        map("<leader>k", vim.diagnostic.open_float, "LSP: 在悬浮窗口显示诊断详情", ev.buf)
+        map("<leader>ra", vim.lsp.buf.code_action, "LSP: 显示可用的代码操作", ev.buf)
+        map("<leader>rn", vim.lsp.buf.rename, "LSP: 重命名符号", ev.buf)
+        map("<leader>gd", function() Snacks.picker.lsp_definitions() end, "LSP: 跳转到定义", ev.buf)
+        map("<leader>gi", function() Snacks.picker.lsp_implementations() end, "LSP: 跳转到实现", ev.buf)
+        map("<leader>go", function() Snacks.picker.lsp_type_definitions() end, "LSP: 跳转到类型定义", ev.buf)
+        map("<leader>gr", function() Snacks.picker.lsp_references() end, "LSP: 查找引用", ev.buf)
+        map("<leader>sd", function() Snacks.picker.diagnostics_buffer({ layout = "select" }) end, "LSP: 缓冲区诊断列表", ev.buf)
+        map("<leader>sD", function() Snacks.picker.diagnostics() end, "LSP: 工作区诊断列表", ev.buf)
+        map("<leader>ss", function() Snacks.picker.lsp_symbols() end, "LSP: 缓冲区文档符号", ev.buf)
+        map("<leader>sS", function() Snacks.picker.lsp_workspace_symbols() end, "LSP: 工作区文档符号", ev.buf)
+      end,
+    })
+
+    local servers = {
+      -- Lua 语言服务器
+      lua_ls = {},
+      -- Python 语言服务器
+      pyright = {},
+      -- C/C++ 语言服务器
+      clangd = {},
+    }
+
+    for server_name, server_opts in pairs(servers) do
+      vim.lsp.config(server_name, server_opts)
+      vim.lsp.enable(server_name)
     end
-
-    -- Inlay Hint
-    if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
-      vim.keymap.set("n", "<leader>th", function()
-        vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = ev.buf })
-      end, { buffer = ev.buf, desc = "LSP: 切换 Inlay Hints" })
-    end
-
-    -- 应用按键映射
-    local function with_desc(desc)
-      return { buffer = ev.buf, silent = true, desc = desc }
-    end
-    vim.keymap.set("n", "<leader>sh", vim.lsp.buf.signature_help, with_desc("LSP: 显示函数签名帮助"))
-    vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, with_desc("LSP: 显示可用的代码操作"))
-    vim.keymap.set("n", "<leader>cr", vim.lsp.buf.rename, with_desc("LSP: 重命名符号"))
-    vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, with_desc("LSP: 在悬浮窗口显示诊断详情"))
-    vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist, with_desc("LSP: 将诊断信息添加到位置列表"))
-    vim.keymap.set("n", "<leader>gd", vim.lsp.buf.definition, with_desc("LSP: 跳转到定义"))
-    vim.keymap.set("n", "<leader>gi", vim.lsp.buf.implementation, with_desc("LSP: 跳转到实现"))
-    vim.keymap.set("n", "<leader>gr", vim.lsp.buf.references, with_desc("LSP: 查找引用"))
-    vim.keymap.set("n", "<leader>go", vim.lsp.buf.type_definition, with_desc("LSP: 跳转到类型定义"))
-  end,
-})
-
-local servers = {
-  -- Lua 语言服务器
-  lua_ls = {},
-  -- Python 语言服务器
-  pyright = {},
-  -- C/C++ 语言服务器
-  clangd = {},
-}
-
-for server_name, server_opts in pairs(servers) do
-  vim.lsp.config(server_name, server_opts)
-  vim.lsp.enable(server_name)
-end

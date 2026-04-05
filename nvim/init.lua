@@ -9,11 +9,12 @@ require("core.keymaps")
 
 require("plugins.utils")
 
+require("plugins.sidekick")
 require("plugins.catppuccin")
-require("plugins.heirline.heirline")
 require("plugins.snacks.snacks")
-
 require("plugins.lsp")
 require("plugins.treesitter")
 require("plugins.blinkcmp")
 require("plugins.noice")
+require("plugins.yazi")
+require("plugins.heirline.heirline")

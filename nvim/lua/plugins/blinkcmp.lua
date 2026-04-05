@@ -5,7 +5,7 @@
 
 vim.pack.add({
   { src = "https://github.com/rafamadriz/friendly-snippets", name = "friendly-snippets" },
-  { src = "https://github.com/saghen/blink.cmp", version = "v1.10.1", name = "blinkcmp" },
+  { src = "https://github.com/saghen/blink.cmp", version = "v1.10.2", name = "blinkcmp" },
 })
 
 vim.api.nvim_create_autocmd({ "InsertEnter", "CmdlineEnter" }, {
@@ -76,7 +76,7 @@ vim.api.nvim_create_autocmd({ "InsertEnter", "CmdlineEnter" }, {
       },
 
       -- 签名帮助（函数参数提示）配置
-      signature = { enabled = true, },
+      signature = { enabled = false, },
 
       -- 补全源设置
       sources = {

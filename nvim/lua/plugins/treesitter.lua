@@ -10,7 +10,7 @@ vim.pack.add({
 -- 预装解析器
 require("nvim-treesitter").install({
   "c", "lua", "regex", "bash", "vim", "vimdoc", "json", "markdown", "markdown_inline",
-  "python"
+  "python","css", "html", "javascript", "latex", "norg", "scss", "svelte", "tsx", "typst", "vue"
 })
 
 -- 高亮 + 按需安装

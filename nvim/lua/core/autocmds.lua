@@ -22,6 +22,14 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- 禁用注释自动延续
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "*",
+  callback = function()
+    vim.opt.formatoptions:remove({ "c", "r", "o" })
+  end,
+})
+
 -- 解决 Kitty 传给Nvim的内容中 ANSI 颜色码显示问题
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "kitty-scrollback",

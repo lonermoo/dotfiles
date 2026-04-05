@@ -8,16 +8,67 @@ local conditions = require("heirline.conditions")
 local mini_icons = require("mini.icons")
 local utils = require("heirline.utils")
 local colors = {
-	diag_warn = utils.get_highlight("DiagnosticWarn").fg,
-	diag_error = utils.get_highlight("DiagnosticError").fg,
-	diag_hint = utils.get_highlight("DiagnosticHint").fg,
-	diag_info = utils.get_highlight("DiagnosticInfo").fg,
-	git_del = utils.get_highlight("diffDeleted").fg,
-	git_add = utils.get_highlight("diffAdded").fg,
-	git_change = utils.get_highlight("diffChanged").fg,
+  diag_warn = utils.get_highlight("DiagnosticWarn").fg,
+  diag_error = utils.get_highlight("DiagnosticError").fg,
+  diag_hint = utils.get_highlight("DiagnosticHint").fg,
+  diag_info = utils.get_highlight("DiagnosticInfo").fg,
 }
 
---       
+-- Sidekick 模块预加载：避免每次 redraw 都执行 require
+local sidekick_status_ok, sidekick_status = pcall(require, "sidekick.status")
+
+-- Diagnostics 缓存：避免每次 redraw 都调用 vim.diagnostic.get()
+-- 缓存结构: { [buffer_number] = { errors = n, warnings = n, hints = n, info = n } }
+local diagnostics_cache = {}
+
+-- 更新指定 buffer 的诊断缓存
+local function update_diagnostics_cache(bufnr)
+  diagnostics_cache[bufnr] = {
+    errors = #vim.diagnostic.get(bufnr, { severity = vim.diagnostic.severity.ERROR }),
+    warnings = #vim.diagnostic.get(bufnr, { severity = vim.diagnostic.severity.WARN }),
+    hints = #vim.diagnostic.get(bufnr, { severity = vim.diagnostic.severity.HINT }),
+    info = #vim.diagnostic.get(bufnr, { severity = vim.diagnostic.severity.INFO }),
+  }
+end
+
+-- 监听诊断变化事件：当诊断结果改变时触发
+vim.api.nvim_create_autocmd("DiagnosticChanged", {
+  callback = function(args)
+    update_diagnostics_cache(args.buf)
+  end
+})
+
+-- 兜底事件：buffer 重新加载时刷新缓存
+vim.api.nvim_create_autocmd("BufReadPost", {
+  callback = function(args)
+    update_diagnostics_cache(args.buf)
+  end
+})
+
+-- LSP 客户端缓存：避免每次 redraw 都调用 vim.lsp.get_clients()
+-- 缓存结构: { [buffer_number] = { names = { "ts_ls", "eslint" } } }
+local lsp_cache = {}
+
+-- 更新指定 buffer 的 LSP 客户端缓存
+local function update_lsp_cache(bufnr)
+  local clients = vim.lsp.get_clients({ bufnr = bufnr })
+  local names = vim.tbl_map(function(c) return c.name end, clients)
+  lsp_cache[bufnr] = { names = names }
+end
+
+-- 监听 LSP Attach：当 LSP 客户端绑定到 buffer 时触发
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(args)
+    update_lsp_cache(args.buf)
+  end
+})
+
+-- 监听 LSP Detach：当 LSP 客户端解绑时触发
+vim.api.nvim_create_autocmd("LspDetach", {
+  callback = function(args)
+    update_lsp_cache(args.buf)
+  end
+})
 
 local Mode = {
   static = {
@@ -74,7 +125,7 @@ local Mode = {
       t = palette.blue,
     }
   },
-  init = function (self)
+  init = function(self)
     self.mode = vim.fn.mode(1)
   end,
   provider = function(self)
@@ -87,16 +138,16 @@ local Mode = {
 }
 
 local FileIcon = {
-    init = function(self)
-        local filename = self.filename
-        self.icon, self.icon_color = mini_icons.get("file", filename)
-    end,
-    provider = function(self)
-        return self.icon and ( " " .. self.icon .. " ")
-    end,
-    hl = function(self)
-      return { fg = utils.get_highlight(self.icon_color).fg }
-    end
+  init = function(self)
+    local filename = self.filename
+    self.icon, self.icon_color = mini_icons.get("file", filename)
+  end,
+  provider = function(self)
+    return self.icon and (" " .. self.icon .. " ")
+  end,
+  hl = function(self)
+    return { fg = utils.get_highlight(self.icon_color).fg }
+  end
 }
 
 local FileName = {
@@ -140,10 +191,23 @@ local Diagnostics = {
   },
 
   init = function(self)
-    self.errors = #vim.diagnostic.get(0, { severity = vim.diagnostic.severity.ERROR })
-    self.warnings = #vim.diagnostic.get(0, { severity = vim.diagnostic.severity.WARN })
-    self.hints = #vim.diagnostic.get(0, { severity = vim.diagnostic.severity.HINT })
-    self.info = #vim.diagnostic.get(0, { severity = vim.diagnostic.severity.INFO })
+    -- 从缓存读取诊断数据，而非每次 redraw 都调用 vim.diagnostic.get()
+    local bufnr = vim.api.nvim_get_current_buf()
+    local cache = diagnostics_cache[bufnr]
+    if cache then
+      self.errors = cache.errors
+      self.warnings = cache.warnings
+      self.hints = cache.hints
+      self.info = cache.info
+    else
+      -- 兜底：首次加载时没有缓存，直接计算
+      update_diagnostics_cache(bufnr)
+      cache = diagnostics_cache[bufnr]
+      self.errors = cache.errors
+      self.warnings = cache.warnings
+      self.hints = cache.hints
+      self.info = cache.info
+    end
   end,
 
   {
@@ -156,19 +220,19 @@ local Diagnostics = {
     provider = function(self)
       return self.warnings > 0 and (self.warn_icon .. self.warnings .. " ")
     end,
-    hl = { fg = colors.diag_warn , bg = nil},
+    hl = { fg = colors.diag_warn, bg = nil },
   },
   {
     provider = function(self)
       return self.info > 0 and (self.info_icon .. self.info .. " ")
     end,
-    hl = { fg = colors.diag_info , bg = nil},
+    hl = { fg = colors.diag_info, bg = nil },
   },
   {
     provider = function(self)
       return self.hints > 0 and (self.hint_icon .. self.hints)
     end,
-    hl = { fg = colors.diag_hint , bg = nil},
+    hl = { fg = colors.diag_hint, bg = nil },
   },
 }
 
@@ -176,7 +240,6 @@ local Git = {
   condition = conditions.is_git_repo,
   init = function(self)
     self.status_dict = vim.b.gitsigns_status_dict
-    self.has_changes = self.status_dict.added ~= 0 or self.status_dict.removed ~= 0 or self.status_dict.changed ~= 0
   end,
   { provider = "", hl = { fg = palette.surface2 } },
   {
@@ -185,41 +248,46 @@ local Git = {
     end,
     hl = { fg = palette.yellow, bg = palette.surface2, bold = true },
   },
-  {
-    provider = function(self)
-      local count = self.status_dict.added or 0
-      return count > 0 and (" " .. count .. " ")
-    end,
-    hl = { fg = colors.git_add, bg = palette.surface2, bold = true },
-  },
-  {
-    provider = function(self)
-      local count = self.status_dict.removed or 0
-      return count > 0 and (" " .. count .. " ")
-    end,
-    hl = { fg = colors.git_del, bg = palette.surface2, bold = true },
-  },
-  {
-    provider = function(self)
-      local count = self.status_dict.changed or 0
-      return count > 0 and (" " .. count .. " ")
-    end,
-    hl = { fg = colors.git_change, bg = palette.surface2, bold = true },
-  },
   { provider = "", hl = { fg = palette.surface2 } },
 }
 
 local LSPActive = {
   condition = conditions.lsp_attached,
-  provider = function()
-    local clients = vim.lsp.get_clients({ bufnr = 0 })
-    local names = {}
-    for _, client in ipairs(clients) do
-      table.insert(names, client.name)
+  init = function(self)
+    -- 从缓存读取 LSP 客户端列表，而非每次 redraw 都调用 vim.lsp.get_clients()
+    local bufnr = vim.api.nvim_get_current_buf()
+    local cache = lsp_cache[bufnr]
+    if cache then
+      self.clients = cache.names
+    else
+      -- 兜底：首次加载时没有缓存，直接计算
+      update_lsp_cache(bufnr)
+      self.clients = lsp_cache[bufnr].names
     end
-    return "  " .. table.concat(names, ", ") .. " "
+  end,
+  provider = function(self)
+    if #self.clients == 0 then return "" end
+    return "  " .. table.concat(self.clients, ", ") .. " "
   end,
   hl = { fg = palette.mauve, bold = true },
+}
+
+local SidekickCLI = {
+  condition = function()
+    return sidekick_status_ok
+  end,
+  init = function(self)
+    local cli_status = sidekick_status.cli()
+    self.has_cli = cli_status and #cli_status > 0
+  end,
+  provider = function(self)
+    return self.has_cli and "  " or "  "
+  end,
+  hl = function(self)
+    return self.has_cli
+      and { fg = palette.green, bold = true }
+      or { fg = palette.pink, bold = true }
+  end,
 }
 
 local Ruler = {
@@ -230,12 +298,12 @@ local Ruler = {
 vim.opt.laststatus = 3
 
 return {
-  utils.surround( { "", ""}, function() return palette.surface2 end, Mode ),
-  utils.insert( FileNameBlock, FileIcon, FileName, FileFlags ),
+  utils.surround({ "", ""}, function() return palette.surface2 end, Mode),
+  utils.insert(FileNameBlock, FileIcon, FileName, FileFlags),
   { provider = "", hl = { fg = palette.surface2 } },
-  utils.surround( { " ", ""}, nil, Diagnostics ),
+  utils.surround({ " ", ""}, nil, Diagnostics),
   { provider = "%=" },
   Git,
   LSPActive,
-  utils.surround( { "", ""}, function() return palette.surface2 end, Ruler ),
+  utils.surround({ "", ""}, function() return palette.surface2 end, { SidekickCLI, Ruler }),
 }

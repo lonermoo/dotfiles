@@ -4,10 +4,38 @@
 -- ╰────────────────────────────────────────────────────────────────╯
 
 return{
-  indent = { char = "┆", },
-  scope = { char = "┆", underline = true, },
+  indent = {
+    priority = 1,
+    enabled = true,
+    char = "┆",
+    hl = "SnacksIndent",
+  },
+  scope = {
+    enabled = true,
+    priority = 200,
+    char = "┆",
+    hl = "SnacksIndentScope",
+  },
+
   chunk = {
     enabled = true,
-    char = { corner_top = "╭", corner_bottom = "╰", vertical = "┆", },
+    priority = 200,
+    hl = {
+      "SnacksIndent1",
+      "SnacksIndent2",
+      "SnacksIndent3",
+      "SnacksIndent4",
+      "SnacksIndent5",
+      "SnacksIndent6",
+      "SnacksIndent7",
+      "SnacksIndent8",
+    },
+    char = {
+      corner_top = "╭",
+      corner_bottom = "╰",
+      horizontal = "─",
+      vertical = "┆",
+      arrow = ">",
+    },
   },
 }
