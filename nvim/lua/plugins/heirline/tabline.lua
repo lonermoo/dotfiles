@@ -5,7 +5,7 @@
 
 local palette = require("catppuccin.palettes").get_palette("mocha")
 local utils = require("heirline.utils")
-local mini_icons = require("mini.icons")
+local devicons = require("nvim-web-devicons")
 local colors = {
   active_buf_bg = palette.mauve,
   buf_bg = palette.surface2,
@@ -16,7 +16,7 @@ local colors = {
 local FileIcon = {
   init = function(self)
     local filename = self.filename
-    self.icon, _ = mini_icons.get("file", filename)
+    self.icon, _ = devicons.get_icon(filename)
   end,
   provider = function(self)
     return self.icon and (self.icon .. " ") or ""
@@ -100,12 +100,6 @@ local get_bufs = function()
     return vim.api.nvim_get_option_value("buflisted", { buf = bufnr })
   end, vim.api.nvim_list_bufs())
 end
--- local get_bufs = function()
---   return vim.tbl_filter(function(bufnr)
---     local buftype = vim.api.nvim_get_option_value("buftype", { buf = bufnr })
---     return vim.api.nvim_get_option_value("buflisted", { buf = bufnr }) and buftype == ""
---   end, vim.api.nvim_list_bufs())
--- end
 
 -- 初始化 buflist 缓存
 local buflist_cache = {}

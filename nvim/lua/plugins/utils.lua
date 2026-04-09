@@ -4,18 +4,25 @@
 -- ╰────────────────────────────────────────────────────────────────╯
 
 vim.pack.add({
-  { src = "https://github.com/nvim-mini/mini.icons", name = "miniicons" },
   { src = "https://github.com/keaising/im-select.nvim", name = "im-select" },
   { src = "https://github.com/kylechui/nvim-surround", name = "nvim-surround" },
   { src = "https://github.com/windwp/nvim-autopairs", name = "nvim-autopairs" },
   { src = "https://github.com/folke/which-key.nvim", name = "which-key" },
   { src = "https://github.com/lewis6991/gitsigns.nvim", name = "gitsigns" },
+  { src = "https://github.com/nvim-tree/nvim-web-devicons", name = "nvim-web-devicons"}
 })
 
+-- 自动切换输入法
+require("im_select").setup({
+  set_default_events = { "VimEnter", "FocusGained", "InsertLeave", "CmdlineLeave", "WinEnter" },
+  -- set_previous_events = { "InsertEnter" },
+  set_previous_events = {},
+
+})
 -- 环绕符号
 require("nvim-surround").setup()
--- mini图标库
-require("mini.icons").setup()
+-- 图标库
+require("nvim-web-devicons").setup()
 -- gitsigns
 require("gitsigns").setup()
 -- require("gitsigns").setup({
@@ -42,9 +49,6 @@ vim.api.nvim_create_autocmd({ "InsertEnter", "CmdlineEnter" }, {
   group = vim.api.nvim_create_augroup("SetupMyUtils", { clear = true }),
   once = true,
   callback = function()
-    -- 自动切换输入法
-    require("im_select").setup()
-
     -- 自动匹配括号
     require("nvim-autopairs").setup({
       enable_check_bracket_line = false,

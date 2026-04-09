@@ -5,7 +5,7 @@
 
 local palette = require("catppuccin.palettes").get_palette("mocha")
 local conditions = require("heirline.conditions")
-local mini_icons = require("mini.icons")
+local devicons = require("nvim-web-devicons")
 local utils = require("heirline.utils")
 local colors = {
   diag_warn = utils.get_highlight("DiagnosticWarn").fg,
@@ -129,7 +129,7 @@ local Mode = {
     self.mode = vim.fn.mode(1)
   end,
   provider = function(self)
-    return "  " .. self.mode_names[self.mode] .. " "
+    return " " .. self.mode_names[self.mode]
   end,
   hl = function(self)
     local mode = self.mode:sub(1, 1)
@@ -140,10 +140,10 @@ local Mode = {
 local FileIcon = {
   init = function(self)
     local filename = self.filename
-    self.icon, self.icon_color = mini_icons.get("file", filename)
+    self.icon, self.icon_color = devicons.get_icon(filename)
   end,
   provider = function(self)
-    return self.icon and (" " .. self.icon .. " ")
+    return self.icon and (self.icon .. " ")
   end,
   hl = function(self)
     return { fg = utils.get_highlight(self.icon_color).fg }
@@ -153,7 +153,7 @@ local FileIcon = {
 local FileName = {
   provider = function(self)
     local name = vim.fn.fnamemodify(self.filename, ":t")
-    return name == "" and "[No Name] " or name .. " "
+    return name == "" and "[No Name]" or name
   end,
   hl = { fg = palette.blue, bold = true },
 }
@@ -163,15 +163,15 @@ local FileFlags = {
     condition = function()
       return vim.bo.modified
     end,
-    provider = " ",
+    provider = "  ",
     hl = { fg = palette.yellow },
   },
   {
     condition = function()
       return not vim.bo.modifiable or vim.bo.readonly
     end,
-    provider = " ",
-    hl = { fg = palette.base },
+    provider = "  ",
+    hl = { fg = palette.red },
   },
 }
 
@@ -241,14 +241,10 @@ local Git = {
   init = function(self)
     self.status_dict = vim.b.gitsigns_status_dict
   end,
-  { provider = "", hl = { fg = palette.surface2 } },
-  {
-    provider = function(self)
-      return "  " .. self.status_dict.head .. " "
-    end,
-    hl = { fg = palette.yellow, bg = palette.surface2, bold = true },
-  },
-  { provider = "", hl = { fg = palette.surface2 } },
+  provider = function(self)
+    return " " .. self.status_dict.head .. " "
+  end,
+  hl = { fg = palette.yellow, bold = true },
 }
 
 local LSPActive = {
@@ -267,7 +263,7 @@ local LSPActive = {
   end,
   provider = function(self)
     if #self.clients == 0 then return "" end
-    return "  " .. table.concat(self.clients, ", ") .. " "
+    return " " .. table.concat(self.clients, ", ") .. " "
   end,
   hl = { fg = palette.mauve, bold = true },
 }
@@ -291,19 +287,20 @@ local SidekickCLI = {
 }
 
 local Ruler = {
-  provider = " %L/%l:%c ",
+  provider = " %L/%l:%c",
   hl = { fg = palette.pink, bold = true },
 }
 
 vim.opt.laststatus = 3
 
 return {
-  utils.surround({ "", ""}, function() return palette.surface2 end, Mode),
+  -- "", " "
+  utils.surround({ "", ""}, function() return palette.surface2 end, Mode),
   utils.insert(FileNameBlock, FileIcon, FileName, FileFlags),
-  { provider = "", hl = { fg = palette.surface2 } },
+  { provider = "", hl = { fg = palette.surface2 } },
   utils.surround({ " ", ""}, nil, Diagnostics),
   { provider = "%=" },
   Git,
   LSPActive,
-  utils.surround({ "", ""}, function() return palette.surface2 end, { SidekickCLI, Ruler }),
+  utils.surround({ "", ""}, function() return palette.surface2 end, { Ruler, SidekickCLI }),
 }
