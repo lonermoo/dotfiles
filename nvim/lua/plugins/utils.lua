@@ -15,14 +15,15 @@ vim.pack.add({
 -- 自动切换输入法
 require("im_select").setup({
   set_default_events = { "VimEnter", "FocusGained", "InsertLeave", "CmdlineLeave", "WinEnter" },
-  -- set_previous_events = { "InsertEnter" },
-  set_previous_events = {},
-
+  set_previous_events = { "InsertEnter" },
 })
+
 -- 环绕符号
 require("nvim-surround").setup()
+
 -- 图标库
 require("nvim-web-devicons").setup()
+
 -- gitsigns
 require("gitsigns").setup()
 -- require("gitsigns").setup({

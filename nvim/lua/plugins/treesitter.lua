@@ -19,12 +19,10 @@ vim.api.nvim_create_autocmd("FileType", {
     -- 查询当前文件的语言类型
     local lang = vim.treesitter.language.get_lang(args.match) or args.match
     -- 当没有语言类型时不做任何操作
-    if not lang then
-      return
-    end
+    if not lang then return end
 
     -- 如果当前语言类型可以安装，且没有在已安装的语言列表中时
-    local stable_langs = require("nvim-treesitter").get_available(1)
+    local stable_langs = require("nvim-treesitter").get_available()
     if vim.tbl_contains(stable_langs, lang) then
       local installed = require("nvim-treesitter").get_installed("parsers")
       if not vim.tbl_contains(installed, lang) then
@@ -39,4 +37,3 @@ vim.api.nvim_create_autocmd("FileType", {
     end
   end,
 })
-

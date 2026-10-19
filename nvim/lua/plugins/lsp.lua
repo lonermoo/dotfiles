@@ -33,21 +33,21 @@ vim.diagnostic.config({
       },
     })
 
+    -- keymap
+    local map = function(key, func, desc, buf)
+      local opts = { silent = true, desc = desc }
+      if buf then
+        opts.buffer = buf
+      end
+      vim.keymap.set("n", key, func, opts)
+    end
+
     vim.api.nvim_create_autocmd("LspAttach", {
       group = vim.api.nvim_create_augroup("MyLspAttach", { clear = true }),
       callback = function(ev)
         local client = vim.lsp.get_client_by_id(ev.data.client_id)
         if not client then
           return
-        end
-
-        -- keymap
-        local map = function(key, func, desc, buf)
-          local opts = { silent = true, desc = desc }
-          if buf then
-            opts.buffer = buf
-          end
-          vim.keymap.set("n", key, func, opts)
         end
 
         -- Inlay Hint
@@ -59,9 +59,14 @@ vim.diagnostic.config({
 
         -- 应用按键映射
         map("<leader>h", vim.lsp.buf.signature_help, "LSP: 显示函数签名帮助", ev.buf)
-        map("<leader>k", vim.diagnostic.open_float, "LSP: 在悬浮窗口显示诊断详情", ev.buf)
+        map("<leader>d", vim.diagnostic.open_float, "LSP: 在悬浮窗口显示诊断详情", ev.buf)
         map("<leader>ra", vim.lsp.buf.code_action, "LSP: 显示可用的代码操作", ev.buf)
         map("<leader>rn", vim.lsp.buf.rename, "LSP: 重命名符号", ev.buf)
+
+        map("<leader>td", function()
+          vim.diagnostic.config({ virtual_text = not vim.diagnostic.config().virtual_text })
+        end, "LSP: 切换虚拟文本", ev.buf)
+
         map("<leader>gd", function() Snacks.picker.lsp_definitions() end, "LSP: 跳转到定义", ev.buf)
         map("<leader>gi", function() Snacks.picker.lsp_implementations() end, "LSP: 跳转到实现", ev.buf)
         map("<leader>go", function() Snacks.picker.lsp_type_definitions() end, "LSP: 跳转到类型定义", ev.buf)
@@ -80,6 +85,10 @@ vim.diagnostic.config({
       pyright = {},
       -- C/C++ 语言服务器
       clangd = {},
+      -- QML 语言服务器
+      qmlls = {
+        root_markers = { ".qmlls.ini", ".git" },
+      }
     }
 
     for server_name, server_opts in pairs(servers) do

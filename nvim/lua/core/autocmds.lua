@@ -14,7 +14,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 
 -- 文件缩进设置为2
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "lua", "qml" },
+  pattern = { "lua" },
   callback = function()
     vim.opt_local.shiftwidth = 2
     vim.opt_local.tabstop = 2
